@@ -1,4 +1,3 @@
-const { buildStationCompletionStatus } = require("../stations/stationRegistry");
 const { getFormDefinition } = require("../forms/formRegistry");
 const {
   STATION_PROJECTION_VERSION,
@@ -91,21 +90,13 @@ function createPatientsService({ patientsRepository, patientQueueRepository }) {
     return { status: 200, body: { result: true, data: sanitizePatient(doc) } };
   }
 
-  async function getPatientRecord(id, collection) {
+  async function getPatientRecord(id) {
     if (Number.isNaN(id)) {
       return { status: 400, body: { result: false, error: "Bad request" } };
     }
 
-    const rec = collection
-      ? await patientsRepository.findRecordByCollectionAndId(collection, id)
-      : await patientsRepository.findPatientByQueueNo(id);
-    return {
-      status: 200,
-      body: {
-        result: true,
-        data: collection && collection !== "patients" ? rec : sanitizePatient(rec),
-      },
-    };
+    const rec = await patientsRepository.findPatientByQueueNo(id);
+    return { status: 200, body: { result: true, data: sanitizePatient(rec) } };
   }
 
   function hasPatientNamesQuery(query = {}) {
@@ -199,44 +190,6 @@ function createPatientsService({ patientsRepository, patientQueueRepository }) {
     };
   }
 
-  async function getPatientByInitials(initials, collection = "patients") {
-    if (!initials) {
-      return { status: 400, body: { result: false, error: "Bad request" } };
-    }
-
-    const rec = await patientsRepository.findRecordByInitials(
-      collection,
-      initials,
-    );
-    return {
-      status: 200,
-      body: {
-        result: true,
-        data: collection === "patients" ? sanitizePatient(rec) : rec,
-      },
-    };
-  }
-
-  async function getPatientFormsStatus(patientId) {
-    if (Number.isNaN(patientId)) {
-      return {
-        status: 400,
-        body: { result: false, error: "Invalid patient id" },
-      };
-    }
-
-    const patient = await patientsRepository.findPatientByQueueNo(patientId);
-    if (!patient) {
-      return {
-        status: 404,
-        body: { result: false, error: "Patient not found" },
-      };
-    }
-
-    const status = buildStationCompletionStatus(patient);
-    return { status: 200, body: { result: true, data: status } };
-  }
-
   async function getSummaryReportData(patientId) {
     if (Number.isNaN(patientId)) {
       return {
@@ -276,8 +229,6 @@ function createPatientsService({ patientsRepository, patientQueueRepository }) {
     getPatientRecord,
     getPatientNames,
     getPatientNameMatches,
-    getPatientByInitials,
-    getPatientFormsStatus,
     getSummaryReportData,
   };
 }

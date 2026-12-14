@@ -216,8 +216,6 @@ server/
       stations.repository.js
       stations.routes.js
       stations.service.js
-  routes/
-    data.js                # Existing generic data endpoints and counters
 functions/
   hash.cjs                 # Existing SHA-256 password helper
 ```
@@ -247,7 +245,7 @@ This first refactor is intentionally structural only:
 - Stage 10B continued frontend report/PDF extraction for the current patient report; no backend route or handler behavior changed.
 - Existing endpoint paths and handler behavior were preserved.
 
-The next recommended refactor step is to replace generic collection-based endpoints with explicit domain endpoints. For example, instead of allowing the frontend to pass arbitrary MongoDB collection names, define routes around application concepts such as patients, forms, station status, and print queues.
+The generic collection-based endpoints (where the client passed a MongoDB collection name) have been removed. All routes are now defined around application concepts such as patients, forms, stations, and print queues.
 
 ## Domain Routes
 
@@ -261,16 +259,13 @@ POST /api/resetPassword
 GET  /api/patients/:patientId
 GET  /api/patients/names
 GET  /api/patients/name-matches?initials=...&page=1&limit=10
-GET  /api/patients/search?initials=...
 GET  /api/patients/:patientId/summary-report-data
 GET  /api/patients/:patientId/forms/:formKey
 POST /api/patients/:patientId/forms/:formKey
 GET  /api/stations
-GET  /api/patients/:patientId/station-status
 GET  /api/patients/:patientId/station-eligibility
 GET  /api/patients/:patientId/station-summary
 POST /api/patients/:patientId/station-counts/recalculate
-GET  /api/forms/registry
 GET  /api/queues
 PATCH /api/queues/stations/:stationName/items/restore-last-removed
 GET  /api/event-dashboard/summary
@@ -283,7 +278,7 @@ POST /api/formAPdfQueue
 
 The form `formKey` should be one of the canonical keys in `server/modules/forms/formRegistry.js`, such as `registration`, `triage`, `hsg`, or `doctorConsult`.
 
-`GET /api/patients/name-matches` is the preferred endpoint when resolving a patient by name. Patient names are not unique, so this endpoint matches case-insensitive token prefixes in any order and returns `queueNo`, `initials`, `age`, and `birthday` from `registrationForm.registrationQ3`. For example, `Lou` matches both `Lou J` and `J Lou`, but not `Malou J`. At least one search token must contain two characters, except that a single non-ASCII character is accepted. Use the birthday to choose the correct patient and use this endpoint instead of the older single-record `/api/patients/search?initials=...` flow.
+`GET /api/patients/name-matches` is the preferred endpoint when resolving a patient by name. Patient names are not unique, so this endpoint matches case-insensitive token prefixes in any order and returns `queueNo`, `initials`, `age`, and `birthday` from `registrationForm.registrationQ3`. For example, `Lou` matches both `Lou J` and `J Lou`, but not `Malou J`. At least one search token must contain two characters, except that a single non-ASCII character is accepted. Use the birthday to choose the correct patient.
 
 `GET /api/patients/:patientId/summary-report-data` returns the patient record plus all form documents needed by the frontend screening summary report in one request. Missing optional forms are returned as empty objects so report generation can continue with partial data. Use this endpoint instead of issuing one request per form from `SummaryForm.jsx`.
 
@@ -293,17 +288,7 @@ Station routes are backed by the registry in `server/modules/stations/stationReg
 - `GET /api/patients/:patientId/station-summary` returns active stations plus per-station `complete` and `eligible` booleans, station status, visited/eligible counts, and visited/eligible station names.
 - `POST /api/patients/:patientId/station-counts/recalculate` recomputes and persists `stationCounts` from the backend rules.
 
-The older compatibility routes are still available during migration:
-
-```text
-GET  /api/getCollection?collection=...
-GET  /api/savedData?collectionName=...
-GET  /api/patientSavedData?collectionName=...
-GET  /api/patients/:id?collection=...
-POST /api/forms/:formCollection/:patientId
-```
-
-Compatibility routes should not be used for new frontend code.
+The older compatibility routes that accepted a raw MongoDB collection name (`/api/forms/:formCollection/:patientId`, `/api/users/:id/forms/:form`, `/api/patients/:id?collection=...`, and others) have been removed: they let any logged-in user read or write any collection.
 
 ## Recommended Direction
 
@@ -382,8 +367,6 @@ Station queues are stored in the `queue` collection. Each station document store
 Removing patients from a station overwrites that station's `lastRemoved` batch with the actual queue item strings removed. `PATCH /api/queues/stations/:stationName/items/restore-last-removed` restores that batch to the front of the queue, skips patients whose IDs are already present, and clears `lastRemoved`.
 
 ## Station Status Notes
-
-`GET /api/patients/:patientId/station-status` returns the legacy dashboard completion status shape.
 
 `GET /api/patients/:patientId/station-eligibility` returns Form A style eligibility rows and eligible station names.
 
@@ -493,4 +476,4 @@ service     # Application workflow and business rules
 repository  # Database reads/writes
 ```
 
-During this refactor, compatibility routes are kept in place. The service layer is the right place to introduce explicit domain behavior before eventually removing generic collection-based access.
+Never pass a client-supplied value straight to `db.collection(...)`. Resolve it through a registry (for example `getFormDefinition` in `formRegistry.js`) and reject unknown keys.

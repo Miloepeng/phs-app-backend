@@ -28,8 +28,6 @@ describe("non-form routes", () => {
     expect(routes).toEqual([
       { path: "/profile", methods: ["get"], handlers: 2 },
       { path: "/profiles", methods: ["get"], handlers: 2 },
-      { path: "/profiles/volunteers", methods: ["get"], handlers: 2 },
-      { path: "/profiles/volunteers/count", methods: ["get"], handlers: 2 },
     ]);
   });
 
@@ -50,7 +48,6 @@ describe("non-form routes", () => {
     const routes = registeredRoutes(createQueuesRoutes(createDeps()));
 
     expect(routes).toEqual([
-      { path: "/queues/patients/next-number", methods: ["post"], handlers: 2 },
       { path: "/queues", methods: ["get"], handlers: 2 },
       { path: "/queues/stations", methods: ["post"], handlers: 2 },
       { path: "/queues/stations/:stationName", methods: ["delete"], handlers: 2 },
@@ -74,12 +71,6 @@ describe("non-form routes", () => {
         methods: ["patch"],
         handlers: 2,
       },
-      { path: "/queue-counters", methods: ["get"], handlers: 2 },
-      {
-        path: "/queue-counters/phlebotomy",
-        methods: ["patch"],
-        handlers: 2,
-      },
     ]);
   });
 
@@ -94,7 +85,6 @@ describe("non-form routes", () => {
       { path: "/docPdfQueue/:id", methods: ["delete"], handlers: 2 },
       { path: "/formAPdfQueue", methods: ["get"], handlers: 2 },
       { path: "/formAPdfQueue/printed", methods: ["get"], handlers: 2 },
-      { path: "/formAPdfQueue", methods: ["post"], handlers: 2 },
       { path: "/formAPdfQueue/:id", methods: ["patch"], handlers: 2 },
       { path: "/formAPdfQueue/:id", methods: ["delete"], handlers: 2 },
     ]);

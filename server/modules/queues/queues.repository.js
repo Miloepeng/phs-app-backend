@@ -54,36 +54,14 @@ function createQueuesRepository({ getDb }) {
     );
   }
 
-  async function findQueueCounters() {
-    const counters = await getCollection('queueCounters');
-    return counters.find({}).toArray();
-  }
-
-  async function updatePhlebotomyCounter(seq) {
-    const counters = await getCollection('queueCounters');
-    return counters.updateOne({ _id: 'phlebotomyQ3' }, { $set: { seq } });
-  }
-
-  async function getNextPatientQueueNo() {
-    const counters = await getCollection('queueCounters');
-    return counters.findOneAndUpdate(
-      { _id: 'patients' },
-      { $inc: { seq: 1 } },
-      { returnDocument: 'after', upsert: true },
-    );
-  }
-
   return {
     addQueueItems,
     deleteStationQueue,
     findStationQueue,
-    findQueueCounters,
     findQueueEntries,
-    getNextPatientQueueNo,
     insertStationQueue,
     removeQueueItems,
     updateStationQueue,
-    updatePhlebotomyCounter,
   };
 }
 

@@ -1,8 +1,4 @@
-const {
-  getFormDefinition,
-  getFormInfo,
-  getFormRegistryInfo,
-} = require("./formRegistry");
+const { getFormDefinition } = require("./formRegistry");
 const { applyFormDerivations } = require("./formDerivations");
 const {
   STATION_PROJECTION_VERSION,
@@ -208,61 +204,6 @@ function createFormsService({
     return submitForm(form.collection, patientId, payload, user);
   }
 
-  function getInfo() {
-    return { status: 200, body: { result: true, data: getFormInfo() } };
-  }
-
-  function getRegistry() {
-    return { status: 200, body: { result: true, data: getFormRegistryInfo() } };
-  }
-
-  async function getStatus(id) {
-    if (Number.isNaN(id)) {
-      return { status: 400, body: { result: false, error: "Bad id" } };
-    }
-
-    const patient = await formsRepository.findPatientByQueueNo(id);
-    if (!patient) {
-      return { status: 404, body: { result: false, error: "Not found" } };
-    }
-
-    const status = Object.fromEntries(
-      Object.entries(patient)
-        .filter(([k, v]) => k.endsWith("Form"))
-        .map(([k]) => [k, true]),
-    );
-    return { status: 200, body: { result: true, data: status } };
-  }
-
-  async function getPatientForms(id) {
-    if (Number.isNaN(id)) {
-      return { status: 400, body: { result: false, error: "Bad id" } };
-    }
-
-    const patient = await formsRepository.findPatientByQueueNo(id);
-    if (!patient) {
-      return { status: 404, body: { result: false, error: "Not found" } };
-    }
-
-    const formKeys = Object.keys(patient).filter((k) => k.endsWith("Form"));
-    const out = {};
-    for (const fk of formKeys) {
-      const doc = await formsRepository.findFormDocument(fk, id);
-      if (doc) out[fk] = doc;
-    }
-
-    return { status: 200, body: { result: true, data: out } };
-  }
-
-  async function getPatientForm(id, form) {
-    if (Number.isNaN(id) || !form) {
-      return { status: 400, body: { result: false, error: "Bad request" } };
-    }
-
-    const doc = await formsRepository.findFormDocument(form, id);
-    return { status: 200, body: { result: true, data: doc } };
-  }
-
   async function getPatientFormByKey(id, formKey) {
     if (Number.isNaN(id) || !formKey) {
       return { status: 400, body: { result: false, error: "Bad request" } };
@@ -280,11 +221,6 @@ function createFormsService({
   return {
     submitForm,
     submitFormByKey,
-    getInfo,
-    getRegistry,
-    getStatus,
-    getPatientForms,
-    getPatientForm,
     getPatientFormByKey,
   };
 }

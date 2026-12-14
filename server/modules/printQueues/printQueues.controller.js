@@ -92,15 +92,6 @@ function createPrintQueuesController({ printQueuesService }) {
     }
   }
 
-  async function addFormAQueue(req, res) {
-    try {
-      const result = await printQueuesService.addToQueue("formA", req.body);
-      return sendServiceResult(res, result);
-    } catch (e) {
-      return handleError(res, e);
-    }
-  }
-
   async function markFormAPrinted(req, res) {
     try {
       const result = await printQueuesService.markAsPrinted(
@@ -133,7 +124,6 @@ function createPrintQueuesController({ printQueuesService }) {
     deleteDoctorPdfQueue,
     getFormAQueue,
     getPrintedFormAQueue,
-    addFormAQueue,
     markFormAPrinted,
     deleteFormAQueue,
   };

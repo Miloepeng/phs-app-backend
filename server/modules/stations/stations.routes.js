@@ -21,11 +21,6 @@ function createStationsRoutes({ getDb, authenticateToken }) {
     stationsController.recalculatePatientStationCounts,
   );
   router.get(
-    "/patients/:patientId/station-status",
-    authenticateToken,
-    stationsController.getPatientStationStatus,
-  );
-  router.get(
     "/patients/:patientId/station-eligibility",
     authenticateToken,
     stationsController.getPatientStationEligibility,

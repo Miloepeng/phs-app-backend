@@ -139,27 +139,11 @@ describe("forms routes integration", () => {
       patients: createPatientsCollection(),
     });
 
-    await request(app).get("/api/forms/registry").expect(401);
+    await request(app).get("/api/patients/22/forms/triage").expect(401);
     await request(app)
-      .get("/api/forms/registry")
+      .get("/api/patients/22/forms/triage")
       .set("Authorization", "Bearer invalid-token")
       .expect(401);
-  });
-
-  it("returns form registry metadata for authenticated users", async () => {
-    const { app } = createTestApp({
-      patients: createPatientsCollection(),
-    });
-
-    await request(app)
-      .get("/api/forms/registry")
-      .set("Authorization", `Bearer ${createToken()}`)
-      .expect(200)
-      .expect(({ body }) => {
-        expect(body.result).toBe(true);
-        expect(body.data).toEqual(expect.any(Object));
-        expect(Object.keys(body.data).length).toBeGreaterThan(0);
-      });
   });
 
   it("rejects unknown form keys and invalid patient IDs", async () => {
@@ -178,7 +162,7 @@ describe("forms routes integration", () => {
       });
 
     await request(app)
-      .post("/api/forms/customForm/not-a-number")
+      .post("/api/patients/not-a-number/forms/triage")
       .set("Authorization", `Bearer ${token}`)
       .send({ data: { answer: "yes" } })
       .expect(400)
@@ -193,13 +177,36 @@ describe("forms routes integration", () => {
     });
 
     await request(app)
-      .post("/api/forms/customForm/22")
+      .post("/api/patients/22/forms/triage")
       .set("Authorization", `Bearer ${createToken()}`)
       .send({ data: { answer: "yes" } })
       .expect(404)
       .expect(({ body }) => {
         expect(body).toEqual({ result: false, error: "Patient not found" });
       });
+  });
+
+  it("does not allow writing to arbitrary collections by name", async () => {
+    const profiles = createDocumentCollection();
+    const patients = createPatientsCollection([{ queueNo: 22 }]);
+    const { app } = createTestApp({
+      patients,
+      collections: { profiles },
+    });
+
+    await request(app)
+      .post("/api/forms/profiles/22")
+      .set("Authorization", `Bearer ${createToken()}`)
+      .send({ data: { username: "x@example.com", is_admin: true } })
+      .expect(404);
+
+    await request(app)
+      .post("/api/patients/22/forms/profiles")
+      .set("Authorization", `Bearer ${createToken()}`)
+      .send({ data: { username: "x@example.com", is_admin: true } })
+      .expect(404);
+
+    expect(profiles.insertOne).not.toHaveBeenCalled();
   });
 
   it("does not expose the removed legacy form upsert route", async () => {

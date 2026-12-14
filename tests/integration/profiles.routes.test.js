@@ -121,7 +121,7 @@ describe("profile routes integration", () => {
       });
   });
 
-  it("returns profile lists and volunteer counts for admins", async () => {
+  it("returns profile lists for admins", async () => {
     const profiles = createProfilesCollection([
       { username: "admin@example.com", is_admin: true },
       { username: "volunteer@example.com", is_admin: false },
@@ -139,25 +139,6 @@ describe("profile routes integration", () => {
       .expect(({ body }) => {
         expect(body.result).toBe(true);
         expect(body.data).toHaveLength(2);
-      });
-
-    await request(app)
-      .get("/api/profiles/volunteers")
-      .set("Authorization", `Bearer ${adminToken}`)
-      .expect(200)
-      .expect(({ body }) => {
-        expect(body).toEqual({
-          result: true,
-          data: [{ username: "volunteer@example.com", is_admin: false }],
-        });
-      });
-
-    await request(app)
-      .get("/api/profiles/volunteers/count")
-      .set("Authorization", `Bearer ${adminToken}`)
-      .expect(200)
-      .expect(({ body }) => {
-        expect(body).toEqual({ result: true, count: 1 });
       });
   });
 });

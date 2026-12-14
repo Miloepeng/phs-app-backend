@@ -12,23 +12,18 @@ function createDb(collections) {
 
 describe("non-form repositories", () => {
   describe("profiles.repository", () => {
-    it("queries the profiles collection for all and volunteer profiles", async () => {
+    it("queries the profiles collection for all profiles and by username", async () => {
       const profiles = {
         find: vi.fn().mockReturnValue({ toArray: vi.fn().mockResolvedValue([]) }),
-        countDocuments: vi.fn().mockResolvedValue(3),
         findOne: vi.fn().mockResolvedValue({ username: "user@example.com" }),
       };
       const db = createDb({ profiles });
       const repository = createProfilesRepository({ getDb: vi.fn().mockResolvedValue(db) });
 
       await repository.findProfiles();
-      await repository.findVolunteerProfiles();
-      await repository.countVolunteerProfiles();
       await repository.findProfileByUsername("user@example.com");
 
-      expect(profiles.find).toHaveBeenNthCalledWith(1, {});
-      expect(profiles.find).toHaveBeenNthCalledWith(2, { is_admin: false });
-      expect(profiles.countDocuments).toHaveBeenCalledWith({ is_admin: false });
+      expect(profiles.find).toHaveBeenCalledWith({});
       expect(profiles.findOne).toHaveBeenCalledWith({
         username: "user@example.com",
       });
@@ -81,29 +76,6 @@ describe("non-form repositories", () => {
           $set: { lastRemoved },
         },
         { returnDocument: "after" },
-      );
-    });
-
-    it("updates counters and increments the next patient queue number", async () => {
-      const queueCounters = {
-        updateOne: vi.fn().mockResolvedValue({ modifiedCount: 1 }),
-        findOneAndUpdate: vi.fn().mockResolvedValue({ value: { seq: 22 } }),
-      };
-      const repository = createQueuesRepository({
-        getDb: vi.fn().mockResolvedValue(createDb({ queueCounters })),
-      });
-
-      await repository.updatePhlebotomyCounter(7);
-      await repository.getNextPatientQueueNo();
-
-      expect(queueCounters.updateOne).toHaveBeenCalledWith(
-        { _id: "phlebotomyQ3" },
-        { $set: { seq: 7 } },
-      );
-      expect(queueCounters.findOneAndUpdate).toHaveBeenCalledWith(
-        { _id: "patients" },
-        { $inc: { seq: 1 } },
-        { returnDocument: "after", upsert: true },
       );
     });
   });

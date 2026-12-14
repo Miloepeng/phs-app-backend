@@ -17,7 +17,6 @@ function createPrintQueueRoutes({ getDb, authenticateToken }) {
 
   router.get('/formAPdfQueue', authenticateToken, printQueuesController.getFormAQueue);
   router.get('/formAPdfQueue/printed', authenticateToken, printQueuesController.getPrintedFormAQueue);
-  router.post('/formAPdfQueue', authenticateToken, printQueuesController.addFormAQueue);
   router.patch('/formAPdfQueue/:id', authenticateToken, printQueuesController.markFormAPrinted);
   router.delete('/formAPdfQueue/:id', authenticateToken, printQueuesController.deleteFormAQueue);
 

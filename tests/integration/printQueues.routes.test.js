@@ -256,51 +256,20 @@ describe("print queue routes integration", () => {
       });
   });
 
-  it("adds Form A queue entries and avoids duplicates", async () => {
+  it("does not expose manual Form A enqueueing (Form A is queued by form submission)", async () => {
     const formAPdfQueue = createPrintQueueCollection();
     const app = createTestApp({
       docPdfQueue: createPrintQueueCollection(),
       formAPdfQueue,
     });
-    const token = createToken();
 
     await request(app)
       .post("/api/formAPdfQueue")
-      .set("Authorization", `Bearer ${token}`)
-      .send({})
-      .expect(400)
-      .expect(({ body }) => {
-        expect(body).toEqual({ result: false, error: "Patient ID is required" });
-      });
+      .set("Authorization", `Bearer ${createToken()}`)
+      .send({ patientId: 22 })
+      .expect(404);
 
-    await request(app)
-      .post("/api/formAPdfQueue")
-      .set("Authorization", `Bearer ${token}`)
-      .send({ patientId: 22, doctorName: "Dr Tan" })
-      .expect(200)
-      .expect(({ body }) => {
-        expect(body).toEqual({ result: true });
-      });
-
-    expect(formAPdfQueue.entries[0]).toMatchObject({
-      patientId: 22,
-      printed: false,
-    });
-    expect(formAPdfQueue.entries[0]).not.toHaveProperty("doctorName");
-
-    await request(app)
-      .post("/api/formAPdfQueue")
-      .set("Authorization", `Bearer ${token}`)
-      .send({ patientId: "22" })
-      .expect(200)
-      .expect(({ body }) => {
-        expect(body).toEqual({
-          result: true,
-          message: "Patient already in queue",
-        });
-      });
-
-    expect(formAPdfQueue.entries).toHaveLength(1);
+    expect(formAPdfQueue.entries).toHaveLength(0);
   });
 
   it("adds doctor PDF queue entries with doctor names", async () => {

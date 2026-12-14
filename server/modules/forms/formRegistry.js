@@ -343,8 +343,6 @@ const formRegistry = {
   },
 };
 
-const legacyFormInfoKeys = ["registration", "triage"];
-
 const aliases = Object.values(formRegistry).reduce((acc, form) => {
   acc[form.key] = form;
   acc[form.collection] = form;
@@ -356,32 +354,7 @@ function getFormDefinition(formKey) {
   return aliases[formKey] || null;
 }
 
-function getFormInfo() {
-  return Object.fromEntries(
-    legacyFormInfoKeys.map((key) => {
-      const form = formRegistry[key];
-      return [form.collection, { key: form.collection, title: form.title }];
-    }),
-  );
-}
-
-function getFormRegistryInfo() {
-  return Object.fromEntries(
-    Object.entries(formRegistry).map(([key, form]) => [
-      key,
-      {
-        key: form.key,
-        title: form.title,
-        collection: form.collection,
-        patientMarker: form.patientMarker,
-      },
-    ]),
-  );
-}
-
 module.exports = {
   formRegistry,
   getFormDefinition,
-  getFormInfo,
-  getFormRegistryInfo,
 };

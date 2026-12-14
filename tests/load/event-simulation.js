@@ -206,12 +206,6 @@ const actions = [
       get(`/patients/${randomPatientId()}/station-summary`, "stationSummary"),
   },
   {
-    name: "formStatus",
-    weight: 8,
-    run: () =>
-      get(`/patients/${randomPatientId()}/forms/status`, "formStatus"),
-  },
-  {
     name: "dashboardSummary",
     weight: 8,
     run: () => get(`/event-dashboard/summary`, "dashboardSummary"),
@@ -232,7 +226,7 @@ const actions = [
     weight: WRITES_ENABLED ? 10 : 0,
     run: () =>
       post(
-        `/forms/hxSocialForm/${randomPatientId()}`,
+        `/patients/${randomPatientId()}/forms/hxSocial`,
         {
           data: {
             SOCIAL10: Math.random() < 0.3 ? "Yes" : "No",

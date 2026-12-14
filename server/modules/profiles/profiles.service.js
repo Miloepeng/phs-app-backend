@@ -14,20 +14,6 @@ function createProfilesService({ profilesRepository }) {
     return { status: 200, body: { result: true, data } };
   }
 
-  async function getVolunteerProfiles(user) {
-    if (!isAdmin(user)) return forbiddenResult();
-
-    const data = await profilesRepository.findVolunteerProfiles();
-    return { status: 200, body: { result: true, data } };
-  }
-
-  async function getVolunteerProfileCount(user) {
-    if (!isAdmin(user)) return forbiddenResult();
-
-    const count = await profilesRepository.countVolunteerProfiles();
-    return { status: 200, body: { result: true, count } };
-  }
-
   async function getCurrentProfile(user) {
     const username = user?.email;
     if (!username) {
@@ -45,8 +31,6 @@ function createProfilesService({ profilesRepository }) {
   return {
     getCurrentProfile,
     getProfiles,
-    getVolunteerProfileCount,
-    getVolunteerProfiles,
   };
 }
 

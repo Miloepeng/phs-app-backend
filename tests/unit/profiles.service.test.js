@@ -32,30 +32,6 @@ describe("profiles.service", () => {
       expect(profilesRepository.findProfiles).not.toHaveBeenCalled();
     });
 
-    it("rejects missing users when listing volunteer profiles", async () => {
-      const { service, profilesRepository } = createService();
-
-      await expect(service.getVolunteerProfiles()).resolves.toEqual({
-        status: 403,
-        body: { result: false, error: "Admin access required" },
-      });
-
-      expect(profilesRepository.findVolunteerProfiles).not.toHaveBeenCalled();
-    });
-
-    it("rejects non-admin users when counting volunteer profiles", async () => {
-      const { service, profilesRepository } = createService();
-
-      await expect(
-        service.getVolunteerProfileCount({ email: "user@example.com", is_admin: false }),
-      ).resolves.toEqual({
-        status: 403,
-        body: { result: false, error: "Admin access required" },
-      });
-
-      expect(profilesRepository.countVolunteerProfiles).not.toHaveBeenCalled();
-    });
-
     it("returns all profiles for admins", async () => {
       const profiles = [{ username: "admin@example.com" }];
       const profilesRepository = createProfilesRepository({
@@ -68,35 +44,6 @@ describe("profiles.service", () => {
       ).resolves.toEqual({
         status: 200,
         body: { result: true, data: profiles },
-      });
-    });
-
-    it("returns volunteer profiles for admins", async () => {
-      const volunteers = [{ username: "volunteer@example.com" }];
-      const profilesRepository = createProfilesRepository({
-        findVolunteerProfiles: vi.fn().mockResolvedValue(volunteers),
-      });
-      const { service } = createService(profilesRepository);
-
-      await expect(
-        service.getVolunteerProfiles({ email: "admin@example.com", is_admin: true }),
-      ).resolves.toEqual({
-        status: 200,
-        body: { result: true, data: volunteers },
-      });
-    });
-
-    it("returns volunteer profile count for admins", async () => {
-      const profilesRepository = createProfilesRepository({
-        countVolunteerProfiles: vi.fn().mockResolvedValue(7),
-      });
-      const { service } = createService(profilesRepository);
-
-      await expect(
-        service.getVolunteerProfileCount({ email: "admin@example.com", is_admin: true }),
-      ).resolves.toEqual({
-        status: 200,
-        body: { result: true, count: 7 },
       });
     });
   });

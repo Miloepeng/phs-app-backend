@@ -76,44 +76,14 @@ function createQueuesController({ queuesService }) {
     }
   }
 
-  async function getQueueCounters(req, res) {
-    try {
-      const result = await queuesService.getQueueCounters();
-      return sendServiceResult(res, result);
-    } catch (e) {
-      return res.status(500).json({ result: false, error: e.message });
-    }
-  }
-
-  async function updatePhlebotomyCounter(req, res) {
-    try {
-      const result = await queuesService.updatePhlebotomyCounter(req.body.seq);
-      return sendServiceResult(res, result);
-    } catch (e) {
-      return res.status(500).json({ result: false, error: e.message });
-    }
-  }
-
-  async function getNextPatientQueueNo(req, res) {
-    try {
-      const result = await queuesService.getNextPatientQueueNo();
-      return sendServiceResult(res, result);
-    } catch (e) {
-      return res.status(500).json({ result: false, error: e.message });
-    }
-  }
-
   return {
     addPatientsToStationQueue,
     createStationQueue,
     deleteStationQueue,
-    getNextPatientQueueNo,
-    getQueueCounters,
     getQueueEntries,
     removeFirstPatientFromStationQueue,
     removePatientsFromStationQueue,
     restoreLastRemovedToFront,
-    updatePhlebotomyCounter,
   };
 }
 

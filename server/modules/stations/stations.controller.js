@@ -8,17 +8,6 @@ function createStationsController({ stationsService }) {
     return sendServiceResult(res, result);
   }
 
-  async function getPatientStationStatus(req, res) {
-    const patientId = parseInt(req.params.patientId, 10);
-
-    try {
-      const result = await stationsService.getPatientStationStatus(patientId);
-      return sendServiceResult(res, result);
-    } catch (e) {
-      return res.status(500).json({ result: false, error: e.message });
-    }
-  }
-
   async function getPatientStationEligibility(req, res) {
     const patientId = parseInt(req.params.patientId, 10);
 
@@ -56,7 +45,6 @@ function createStationsController({ stationsService }) {
 
   return {
     getStations,
-    getPatientStationStatus,
     getPatientStationEligibility,
     getPatientStationSummary,
     recalculatePatientStationCounts,

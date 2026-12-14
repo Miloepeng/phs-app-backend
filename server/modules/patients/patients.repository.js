@@ -95,12 +95,6 @@ function createPatientsRepository({ getDb }) {
     return { data, total };
   }
 
-  async function findRecordByCollectionAndId(collection, id) {
-    const db = await getDb();
-    const filter = collection === "patients" ? { queueNo: id } : { _id: id };
-    return db.collection(collection).findOne(filter);
-  }
-
   async function findSummaryReportForms(formDefinitions, patientId) {
     const db = await getDb();
     const entries = await Promise.all(
@@ -115,19 +109,12 @@ function createPatientsRepository({ getDb }) {
     return Object.fromEntries(entries);
   }
 
-  async function findRecordByInitials(collection, initials) {
-    const db = await getDb();
-    return db.collection(collection).findOne({ initials });
-  }
-
   return {
     insertPatient,
     findPatientByQueueNo,
     findPatientNames,
     findPatientMatchesByInitials,
-    findRecordByCollectionAndId,
     findSummaryReportForms,
-    findRecordByInitials,
   };
 }
 

@@ -11,8 +11,6 @@ function createProfilesRoutes({ getDb, authenticateToken }) {
 
   router.get('/profile', authenticateToken, profilesController.getCurrentProfile);
   router.get('/profiles', authenticateToken, profilesController.getProfiles);
-  router.get('/profiles/volunteers', authenticateToken, profilesController.getVolunteerProfiles);
-  router.get('/profiles/volunteers/count', authenticateToken, profilesController.getVolunteerProfileCount);
 
   return router;
 }
